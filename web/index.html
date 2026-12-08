@@ -34,6 +34,8 @@
 
     <link rel="stylesheet" href="bc250-board.css?v=2.7">
 
+    <link rel="stylesheet" href="mobile-hud.css?v=1.1">
+
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap">
 
 </head>
@@ -113,6 +115,12 @@
                     <button class="mode-btn" id="btn-mode-advanced" data-mode="advanced" role="tab" aria-selected="false">
 
                         <span>🔬</span> ADVANCED
+
+                    </button>
+
+                    <button class="mode-btn mode-btn-mobile" id="btn-mode-mobile" data-mode="mobile" role="tab" aria-selected="false">
+
+                        <span>📱</span> MOBILE
 
                     </button>
 
@@ -2103,13 +2111,236 @@
 
         </main>
 
+        <!-- ================= MOBILE COMPACT HUD (ONLY IN mode-mobile) ================= -->
+        <section id="mobile-hud-root" class="mhud-viewport" aria-label="BC-250 Mobile HUD">
+            <div class="mhud-shell" id="mhud-shell">
+                <header class="mhud-header">
+                    <div class="mhud-brand">
+                        <div class="mhud-icon-box" aria-hidden="true">
+                            <img src="/icon-192.png" alt="" class="mhud-icon-img">
+                        </div>
+                        <div class="mhud-title-group">
+                            <div class="mhud-title">BC-250 OBERON APU</div>
+                            <div class="mhud-kernel" id="mhud-kernel-badge">CACHYOS · --</div>
+                        </div>
+                    </div>
+                    <div class="mhud-pill" id="mhud-status-pill">
+                        <span class="mhud-pill-dot" id="mhud-status-dot"></span>
+                        <span class="mhud-pill-text" id="mhud-status-text">40 CUs · WAIT</span>
+                    </div>
+                </header>
+
+                <div class="mhud-divider"></div>
+
+                <section class="mhud-gauges" aria-label="Primary Thermals">
+                    <div class="mhud-gauge-item" id="mhud-gauge-cpu">
+                        <div class="mhud-gauge-ring-wrap">
+                            <canvas class="mhud-gauge-canvas" id="mhud-canvas-cpu" width="152" height="152"></canvas>
+                            <div class="mhud-gauge-center">
+                                <div class="mhud-gauge-val-row">
+                                    <span class="mhud-gauge-val" id="mhud-cpu-temp-val">--.-</span>
+                                    <span class="mhud-gauge-unit">°C</span>
+                                </div>
+                                <div class="mhud-gauge-center-sub" id="mhud-cpu-center-sub">CPU DIE</div>
+                            </div>
+                        </div>
+                        <div class="mhud-gauge-title" id="mhud-cpu-gauge-title">CPU ZEN 2</div>
+                        <div class="mhud-gauge-subinfo" id="mhud-cpu-gauge-sub">8c / 16t · 80°C</div>
+                    </div>
+
+                    <div class="mhud-gauge-vsep"></div>
+
+                    <div class="mhud-gauge-item" id="mhud-gauge-gpu">
+                        <div class="mhud-gauge-ring-wrap">
+                            <canvas class="mhud-gauge-canvas" id="mhud-canvas-gpu" width="152" height="152"></canvas>
+                            <div class="mhud-gauge-center">
+                                <div class="mhud-gauge-val-row">
+                                    <span class="mhud-gauge-val" id="mhud-gpu-temp-val">--.-</span>
+                                    <span class="mhud-gauge-unit">°C</span>
+                                </div>
+                                <div class="mhud-gauge-center-sub" id="mhud-gpu-center-sub">GPU DIE</div>
+                            </div>
+                        </div>
+                        <div class="mhud-gauge-title" id="mhud-gpu-gauge-title">GPU RDNA2</div>
+                        <div class="mhud-gauge-subinfo" id="mhud-gpu-gauge-sub">40 CUs · 2560 SH</div>
+                    </div>
+
+                    <div class="mhud-gauge-vsep"></div>
+
+                    <div class="mhud-gauge-item" id="mhud-gauge-vram">
+                        <div class="mhud-gauge-ring-wrap">
+                            <canvas class="mhud-gauge-canvas" id="mhud-canvas-vram" width="152" height="152"></canvas>
+                            <div class="mhud-gauge-center">
+                                <div class="mhud-gauge-val-row">
+                                    <span class="mhud-gauge-val" id="mhud-vram-temp-val">--.-</span>
+                                    <span class="mhud-gauge-unit">°C</span>
+                                </div>
+                                <div class="mhud-gauge-center-sub">HOTSPOT</div>
+                            </div>
+                        </div>
+                        <div class="mhud-gauge-title mhud-vram-title">VRAM HOTSPOT</div>
+                        <div class="mhud-gauge-subinfo" id="mhud-vram-gauge-sub">Chip -- · 16GB</div>
+                    </div>
+                </section>
+
+                <div class="mhud-divider"></div>
+
+                <section class="mhud-proc-stack" aria-label="Frequency and Load">
+                    <div class="mhud-proc-card mhud-cpu-card" id="mhud-cpu-proc-card">
+                        <div class="mhud-accent-bar mhud-cpu-accent"></div>
+                        <div class="mhud-proc-body">
+                            <div class="mhud-proc-header">
+                                <div class="mhud-proc-name-wrap">
+                                    <svg class="mhud-proc-icon mhud-cpu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                        <rect x="4" y="4" width="8" height="8" rx="1"/>
+                                        <path d="M6 1.5V4M10 1.5V4M6 12V14.5M10 12V14.5M1.5 6H4M1.5 10H4M12 6H14.5M12 10H14.5"/>
+                                    </svg>
+                                    <span class="mhud-proc-label" id="mhud-cpu-freq-label">Frequência CPU Zen 2</span>
+                                </div>
+                                <div class="mhud-proc-clock">
+                                    <span class="mhud-proc-clock-val" id="mhud-cpu-freq-val">----</span>
+                                    <span class="mhud-proc-clock-max" id="mhud-cpu-freq-max">/ 3500 MHz</span>
+                                </div>
+                            </div>
+                            <div class="mhud-proc-spark-row">
+                                <canvas class="mhud-spark-canvas" id="mhud-cpu-spark-canvas"></canvas>
+                                <div class="mhud-load-badge mhud-cpu-load-badge" id="mhud-cpu-load-badge">--% CARGA</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mhud-proc-card mhud-gpu-card" id="mhud-gpu-proc-card">
+                        <div class="mhud-accent-bar mhud-gpu-accent"></div>
+                        <div class="mhud-proc-body">
+                            <div class="mhud-proc-header">
+                                <div class="mhud-proc-name-wrap">
+                                    <svg class="mhud-proc-icon mhud-gpu-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4">
+                                        <rect x="2" y="4" width="12" height="8" rx="1.2"/>
+                                        <circle cx="6" cy="8" r="1.8"/>
+                                        <path d="M10 6.5H12.2M10 9.5H12.2"/>
+                                    </svg>
+                                    <span class="mhud-proc-label" id="mhud-gpu-freq-label">Frequência GPU Oberon</span>
+                                </div>
+                                <div class="mhud-proc-clock">
+                                    <span class="mhud-proc-clock-val" id="mhud-gpu-freq-val">----</span>
+                                    <span class="mhud-proc-clock-max" id="mhud-gpu-freq-max">/ 1850 MHz</span>
+                                </div>
+                            </div>
+                            <div class="mhud-proc-spark-row">
+                                <canvas class="mhud-spark-canvas" id="mhud-gpu-spark-canvas"></canvas>
+                                <div class="mhud-load-badge mhud-gpu-load-badge" id="mhud-gpu-load-badge">--% CARGA</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="mhud-vrm-section-header">
+                    <span class="mhud-vrm-section-title" id="mhud-vrm-section-title">ALIMENTAÇÃO &amp; TELEMETRIA VRM</span>
+                    <span class="mhud-vrm-rail-12v">
+                        <span id="mhud-rail-12v-label">RAIL 12V: </span>
+                        <strong id="mhud-rail-12v-val">--.--V</strong>
+                    </span>
+                </div>
+
+                <section class="mhud-vrm-grid" aria-label="VRM Telemetry">
+                    <div class="mhud-vrm-card mhud-cpu-vrm-card">
+                        <div class="mhud-accent-bar mhud-cpu-accent"></div>
+                        <div class="mhud-vrm-body">
+                            <div class="mhud-vrm-card-header mhud-cpu-vrm-header">
+                                <span>● CPU VRM</span>
+                                <span id="mhud-cpu-vrm-temp-top">--.-°C</span>
+                            </div>
+                            <div class="mhud-divider"></div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key">VCore</span>
+                                <span class="mhud-vrm-val" id="mhud-cpu-vout">-.--- V</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-cpu-cur-label">Corrente</span>
+                                <span class="mhud-vrm-val" id="mhud-cpu-iout">--.- A</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-cpu-pwr-label">Potência</span>
+                                <span class="mhud-vrm-val mhud-cpu-pwr-val" id="mhud-cpu-pout">--.- W</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-cpu-vin-label">Entrada Vin</span>
+                                <span class="mhud-vrm-val mhud-vin-val" id="mhud-cpu-vin">--.-- V</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-cpu-mos-label">Temp MOSFET</span>
+                                <span class="mhud-vrm-val mhud-mos-val" id="mhud-cpu-mos-temp">--.- °C</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mhud-vrm-card mhud-gpu-vrm-card">
+                        <div class="mhud-accent-bar mhud-gpu-accent"></div>
+                        <div class="mhud-vrm-body">
+                            <div class="mhud-vrm-card-header mhud-gpu-vrm-header">
+                                <span>● GPU VRM</span>
+                                <span id="mhud-gpu-vrm-temp-top">--.-°C</span>
+                            </div>
+                            <div class="mhud-divider"></div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key">VDDCR</span>
+                                <span class="mhud-vrm-val" id="mhud-gpu-vout">-.--- V</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-gpu-cur-label">Corrente</span>
+                                <span class="mhud-vrm-val" id="mhud-gpu-iout">--.- A</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-gpu-pwr-label">Potência</span>
+                                <span class="mhud-vrm-val mhud-gpu-pwr-val" id="mhud-gpu-pout">--.- W</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-gpu-vin-label">Entrada Vin</span>
+                                <span class="mhud-vrm-val mhud-vin-val" id="mhud-gpu-vin">--.-- V</span>
+                            </div>
+                            <div class="mhud-vrm-row">
+                                <span class="mhud-vrm-key" id="mhud-gpu-mos-label">Temp MOSFET</span>
+                                <span class="mhud-vrm-val mhud-mos-val" id="mhud-gpu-mos-temp">--.- °C</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="mhud-footer-wrap">
+                    <div class="mhud-divider"></div>
+                    <footer class="mhud-footer">
+                        <div class="mhud-footer-metrics">
+                            <div class="mhud-footer-metric">
+                                <span class="mhud-footer-label" id="mhud-footer-power-label">POTÊNCIA</span>
+                                <span class="mhud-footer-val" id="mhud-footer-power-val">--W SMU</span>
+                            </div>
+                            <div class="mhud-footer-metric">
+                                <span class="mhud-footer-label">VRM TEMP</span>
+                                <span class="mhud-footer-val mhud-footer-vrm-val" id="mhud-footer-vrm-val">--.-°C</span>
+                            </div>
+                            <div class="mhud-footer-metric">
+                                <span class="mhud-footer-label">COOLING FAN</span>
+                                <span class="mhud-footer-val" id="mhud-footer-fan-val">---- RPM</span>
+                            </div>
+                        </div>
+                        <button type="button" class="mhud-footer-brand-btn" id="mhud-lang-toggle" title="Alternar idioma PT/EN">
+                            <span class="mhud-footer-label">TELEMETRY</span>
+                            <span class="mhud-footer-brand-val">COCKPIT PRO</span>
+                        </button>
+                    </footer>
+                </div>
+            </div>
+        </section>
+
     </div>
 
     <!-- Scripts: memory.js MUST precede app.js -->
 
     <script src="memory.js?v=2.5"></script>
 
-    <script src="app.js?v=2.7"></script>
+    <script src="mobile-hud.js?v=1.0"></script>
+
+    <script src="app.js?v=2.8"></script>
 
     <script>
 

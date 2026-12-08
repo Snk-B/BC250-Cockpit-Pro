@@ -1,0 +1,758 @@
+/* =========================================================
+   BC-250 Mobile HUD Mode (.mhud-*) & Mobile Switcher Rules
+   Isolated from desktop BASIC / ADVANCED cockpit styles.
+   ========================================================= */
+
+/* Hidden on desktop by default; shown only when html.is-mobile-browser */
+#btn-mode-mobile {
+    display: none;
+}
+
+html.is-mobile-browser #btn-mode-mobile {
+    display: flex;
+}
+
+@media (max-width: 560px) {
+    html.is-mobile-browser .thermals-top-deck .mode-switcher-wrap {
+        grid-column: 1 / -1 !important;
+        justify-content: center !important;
+        width: 100% !important;
+    }
+
+    html.is-mobile-browser .mode-switcher {
+        max-width: 100%;
+    }
+
+    html.is-mobile-browser .mode-btn {
+        padding: 5px 10px !important;
+        font-size: 10px !important;
+        gap: 4px !important;
+    }
+}
+
+/* Mobile HUD root container */
+#mobile-hud-root {
+    display: none;
+}
+
+body.mode-mobile {
+    min-height: 100dvh !important;
+    display: flex !important;
+    flex-direction: column !important;
+    padding: max(6px, env(safe-area-inset-top)) 8px max(10px, env(safe-area-inset-bottom)) !important;
+}
+
+body.mode-mobile .hud-container {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 6px !important;
+}
+
+body.mode-mobile #v2-board-grid {
+    display: none !important;
+}
+
+body.mode-mobile .thermals-brand,
+body.mode-mobile .thermals-capsules-wrap {
+    display: none !important;
+}
+
+body.mode-mobile .thermals-top-deck {
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+    padding: 2px 0 !important;
+    background: transparent !important;
+    border: none !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+    min-height: 0 !important;
+}
+
+body.mode-mobile .mode-switcher-wrap {
+    justify-content: center !important;
+    width: auto !important;
+    border: none !important;
+    padding: 0 !important;
+}
+
+body.mode-mobile #mobile-hud-root {
+    flex: 1 1 auto !important;
+    display: flex !important;
+    width: 100%;
+    align-items: center !important;
+    justify-content: center !important;
+}
+
+/* Compact HUD Viewport & Shell */
+.mhud-viewport {
+    width: 100%;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.mhud-shell {
+    --mhud-bg: #0a101a;
+    --mhud-border: #1c4036;
+    --mhud-card: #060a12;
+    --mhud-cpu: #38bdf8;
+    --mhud-gpu: #00f0a8;
+    --mhud-vram: #f59e0b;
+    --mhud-oc-cpu: #ff4500;
+    --mhud-oc-gpu: #ff3300;
+    --mhud-yellow: #fde047;
+    --mhud-muted: #64748b;
+    --mhud-sub: #94a3b8;
+    --mhud-light: #e2e8f0;
+    --mhud-divider: rgba(255, 255, 255, 0.08);
+
+    width: 100%;
+    max-width: 420px;
+    margin: auto 0;
+    background: var(--mhud-bg);
+    border: 1px solid var(--mhud-border);
+    border-radius: 18px;
+    padding: 10px 10px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    font-family: var(--font-mono, 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
+    color: #ffffff;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), 0 0 32px rgba(0, 240, 168, 0.06);
+    -webkit-tap-highlight-color: transparent;
+}
+
+.mhud-shell * {
+    box-sizing: border-box;
+}
+
+/* Header */
+.mhud-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mhud-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+}
+
+.mhud-icon-box {
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    background: #11261f;
+    border: 1px solid #1e5244;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.mhud-icon-img {
+    width: 18px;
+    height: 18px;
+    border-radius: 4px;
+    display: block;
+}
+
+.mhud-title-group {
+    min-width: 0;
+}
+
+.mhud-title {
+    font-size: 12.5px;
+    font-weight: 700;
+    color: #ffffff;
+    letter-spacing: 0.02em;
+    line-height: 1.2;
+}
+
+.mhud-kernel {
+    font-size: 9.5px;
+    color: var(--mhud-gpu);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    line-height: 1.3;
+}
+
+.mhud-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: #11261f;
+    border: 1px solid #1e5244;
+    flex-shrink: 0;
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.mhud-pill.is-oc {
+    background: #2b100c;
+    border-color: #6e2316;
+}
+
+.mhud-pill.is-offline {
+    background: #2b100c;
+    border-color: #7f1d1d;
+}
+
+.mhud-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 3px;
+    background: var(--mhud-gpu);
+    box-shadow: 0 0 8px rgba(0, 240, 168, 0.7);
+    transition: background-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.mhud-pill.is-oc .mhud-pill-dot {
+    background: var(--mhud-oc-cpu);
+    box-shadow: 0 0 8px rgba(255, 69, 0, 0.8);
+}
+
+.mhud-pill.is-offline .mhud-pill-dot {
+    background: #ef4444;
+    box-shadow: 0 0 8px rgba(239, 68, 68, 0.75);
+}
+
+.mhud-pill-text {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--mhud-gpu);
+    letter-spacing: 0.02em;
+    transition: color 0.3s ease;
+}
+
+.mhud-pill.is-oc .mhud-pill-text {
+    color: #ffedd5;
+}
+
+.mhud-pill.is-offline .mhud-pill-text {
+    color: #fca5a5;
+}
+
+.mhud-divider {
+    width: 100%;
+    height: 1px;
+    background: var(--mhud-divider);
+}
+
+/* 3 Circular Hero Gauges */
+.mhud-gauges {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr 1px 1fr;
+    align-items: center;
+    gap: 2px;
+    padding: 1px 0;
+}
+
+.mhud-gauge-vsep {
+    width: 1px;
+    height: 64px;
+    background: var(--mhud-divider);
+    justify-self: center;
+}
+
+.mhud-gauge-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    min-width: 0;
+}
+
+.mhud-gauge-ring-wrap {
+    position: relative;
+    width: 86px;
+    height: 86px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.mhud-gauge-canvas {
+    width: 86px;
+    height: 86px;
+    display: block;
+}
+
+.mhud-gauge-center {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.mhud-gauge-val-row {
+    display: flex;
+    align-items: baseline;
+    gap: 1px;
+}
+
+.mhud-gauge-val {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-gauge-unit {
+    font-size: 9px;
+    font-weight: 700;
+    color: var(--mhud-yellow);
+    line-height: 1;
+}
+
+.mhud-gauge-item.is-oc .mhud-gauge-unit {
+    color: var(--mhud-oc-cpu);
+}
+
+#mhud-gauge-gpu.is-oc .mhud-gauge-unit {
+    color: var(--mhud-oc-gpu);
+}
+
+.mhud-gauge-center-sub {
+    margin-top: 2px;
+    font-size: 8px;
+    font-weight: 700;
+    color: var(--mhud-muted);
+    letter-spacing: 0.03em;
+}
+
+.mhud-gauge-item.is-oc .mhud-gauge-center-sub {
+    color: var(--mhud-oc-cpu);
+}
+
+#mhud-gauge-gpu.is-oc .mhud-gauge-center-sub {
+    color: var(--mhud-oc-gpu);
+}
+
+.mhud-gauge-title {
+    margin-top: 1px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--mhud-cpu);
+    letter-spacing: 0.02em;
+}
+
+#mhud-gauge-gpu .mhud-gauge-title {
+    color: var(--mhud-gpu);
+}
+
+.mhud-gauge-title.mhud-vram-title {
+    color: var(--mhud-vram);
+}
+
+.mhud-gauge-item.is-oc .mhud-gauge-title {
+    color: var(--mhud-oc-cpu);
+    font-size: 9.5px;
+}
+
+#mhud-gauge-gpu.is-oc .mhud-gauge-title {
+    color: var(--mhud-oc-gpu);
+}
+
+.mhud-gauge-subinfo {
+    margin-top: 1px;
+    font-size: 8.5px;
+    color: var(--mhud-sub);
+    white-space: nowrap;
+}
+
+.mhud-gauge-item.is-oc .mhud-gauge-subinfo {
+    color: #fca5a5;
+    font-weight: 700;
+}
+
+/* Processing Cards */
+.mhud-proc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.mhud-proc-card {
+    position: relative;
+    background: var(--mhud-card);
+    border-radius: 8px;
+    border: 1px solid #15202c;
+    padding: 6px 8px 6px 14px;
+    transition: border-color 0.3s ease;
+}
+
+.mhud-gpu-card {
+    border-color: #122a22;
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc {
+    border-color: #6b1e16;
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc {
+    border-color: #6b1410;
+}
+
+.mhud-accent-bar {
+    position: absolute;
+    left: 4px;
+    top: 6px;
+    bottom: 6px;
+    width: 3.5px;
+    border-radius: 2px;
+    transition: background-color 0.3s ease;
+}
+
+.mhud-cpu-accent {
+    background: var(--mhud-cpu);
+}
+
+.mhud-gpu-accent {
+    background: var(--mhud-gpu);
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc .mhud-cpu-accent {
+    background: var(--mhud-oc-cpu);
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc .mhud-gpu-accent {
+    background: var(--mhud-oc-gpu);
+}
+
+.mhud-proc-body {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.mhud-proc-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+}
+
+.mhud-proc-name-wrap {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+}
+
+.mhud-proc-icon {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    transition: color 0.3s ease;
+}
+
+.mhud-cpu-icon {
+    color: var(--mhud-cpu);
+}
+
+.mhud-gpu-icon {
+    color: var(--mhud-gpu);
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc .mhud-cpu-icon {
+    color: var(--mhud-oc-cpu);
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc .mhud-gpu-icon {
+    color: var(--mhud-oc-gpu);
+}
+
+.mhud-proc-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--mhud-light);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc .mhud-proc-label {
+    color: #ffedd5;
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc .mhud-proc-label {
+    color: #fff1f2;
+}
+
+.mhud-proc-clock {
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-proc-clock-val {
+    color: #ffffff;
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc .mhud-proc-clock-val {
+    color: var(--mhud-oc-cpu);
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc .mhud-proc-clock-val {
+    color: var(--mhud-oc-gpu);
+}
+
+.mhud-proc-clock-max {
+    font-size: 9.5px;
+    font-weight: 600;
+    color: var(--mhud-muted);
+}
+
+.mhud-proc-spark-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mhud-spark-canvas {
+    flex: 1;
+    min-width: 0;
+    height: 18px;
+    display: block;
+}
+
+.mhud-load-badge {
+    min-width: 70px;
+    height: 20px;
+    padding: 0 7px;
+    border-radius: 4px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9.5px;
+    font-weight: 700;
+    flex-shrink: 0;
+    font-variant-numeric: tabular-nums;
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+.mhud-cpu-load-badge {
+    background: #102330;
+    border: 1px solid #1c3c4f;
+    color: var(--mhud-cpu);
+}
+
+.mhud-proc-card.mhud-cpu-card.is-oc .mhud-cpu-load-badge {
+    background: #2d120a;
+    border-color: #5a2214;
+    color: #ff7849;
+}
+
+.mhud-gpu-load-badge {
+    background: #0e261f;
+    border: 1px solid #1c4a3b;
+    color: #34d399;
+}
+
+.mhud-proc-card.mhud-gpu-card.is-oc .mhud-gpu-load-badge {
+    background: #2d0e08;
+    border-color: #5c1d12;
+    color: #ff6b4a;
+}
+
+/* VRM Section */
+.mhud-vrm-section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 1px;
+}
+
+.mhud-vrm-section-title {
+    font-size: 9.5px;
+    font-weight: 700;
+    color: var(--mhud-sub);
+    letter-spacing: 0.02em;
+}
+
+.mhud-vrm-rail-12v {
+    font-size: 9.5px;
+    color: var(--mhud-muted);
+    white-space: nowrap;
+}
+
+.mhud-vrm-rail-12v strong {
+    color: var(--mhud-yellow);
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-vrm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+}
+
+.mhud-vrm-card {
+    position: relative;
+    border-radius: 9px;
+    padding: 7px 8px 7px 14px;
+}
+
+.mhud-cpu-vrm-card {
+    background: #081420;
+    border: 1px solid #163447;
+}
+
+.mhud-gpu-vrm-card {
+    background: #071813;
+    border: 1px solid #13382c;
+}
+
+.mhud-vrm-body {
+    display: flex;
+    flex-direction: column;
+    gap: 3.5px;
+}
+
+.mhud-vrm-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-cpu-vrm-header {
+    color: var(--mhud-cpu);
+}
+
+.mhud-gpu-vrm-header {
+    color: var(--mhud-gpu);
+}
+
+.mhud-vrm-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    line-height: 1.22;
+}
+
+.mhud-vrm-key {
+    font-size: 9.5px;
+    color: var(--mhud-sub);
+}
+
+.mhud-vrm-val {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-cpu-pwr-val {
+    color: var(--mhud-cpu);
+}
+
+.mhud-gpu-pwr-val {
+    color: var(--mhud-gpu);
+}
+
+.mhud-vin-val {
+    color: var(--mhud-yellow);
+}
+
+.mhud-mos-val {
+    color: #cbd5e1;
+}
+
+/* Footer */
+.mhud-footer-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-top: 1px;
+}
+
+.mhud-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.mhud-footer-metrics {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.mhud-footer-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+}
+
+.mhud-footer-label {
+    font-size: 8.5px;
+    color: var(--mhud-muted);
+    letter-spacing: 0.03em;
+}
+
+.mhud-footer-val {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: #f1f5f9;
+    font-variant-numeric: tabular-nums;
+}
+
+.mhud-footer-vrm-val {
+    color: var(--mhud-cpu);
+}
+
+.mhud-footer-brand-btn {
+    background: none;
+    border: 0;
+    padding: 2px 0;
+    margin: 0;
+    font-family: inherit;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5px;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.mhud-footer-brand-val {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--mhud-gpu);
+}
+
+@media (max-width: 360px) {
+    .mhud-shell {
+        padding: 9px 8px 8px;
+    }
+
+    .mhud-gauge-ring-wrap,
+    .mhud-gauge-canvas {
+        width: 78px;
+        height: 78px;
+    }
+
+    .mhud-footer-metrics {
+        gap: 9px;
+    }
+}

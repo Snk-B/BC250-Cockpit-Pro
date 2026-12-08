@@ -113,36 +113,89 @@ document.addEventListener('DOMContentLoaded', () => {
     setCpuWindow(cpuWindowSecs);
     setGpuWindow(gpuWindowSecs);
 
-        // Basic / Advanced Dashboard Mode Controller & Persistence with Smooth Morphing Transition
+    function isMobileBrowser() {
+        if (typeof navigator === 'undefined') return false;
+        if (navigator.userAgentData && typeof navigator.userAgentData.mobile === 'boolean') {
+            if (navigator.userAgentData.mobile) return true;
+        }
+        if (/Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile/i.test(navigator.userAgent || '')) {
+            return true;
+        }
+        return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+            && window.matchMedia('(pointer: coarse) and (max-width: 900px)').matches;
+    }
+
+    function syncMobileBrowserClass() {
+        if (typeof document === 'undefined' || !document.documentElement) return false;
+        const mobile = isMobileBrowser();
+        document.documentElement.classList.toggle('is-mobile-browser', mobile);
+        if (!mobile && document.body.classList.contains('mode-mobile')) {
+            applyDashboardModeClasses('basic');
+        }
+        return mobile;
+    }
+    syncMobileBrowserClass();
+    if (typeof window !== 'undefined') {
+        window.addEventListener('resize', syncMobileBrowserClass);
+    }
+
+        // Basic / Advanced / Mobile Dashboard Mode Controller & Persistence with Smooth Morphing Transition
     let isTransitioningMode = false;
+    function resolveDashboardMode(mode) {
+        if (mode === 'mobile') return isMobileBrowser() ? 'mobile' : 'basic';
+        return mode === 'advanced' ? 'advanced' : 'basic';
+    }
+
     function applyDashboardModeClasses(mode) {
-        const isBasic = (mode === 'basic');
+        const resolvedMode = resolveDashboardMode(mode);
+        const isBasic = (resolvedMode === 'basic');
+        const isAdvanced = (resolvedMode === 'advanced');
+        const isMobile = (resolvedMode === 'mobile');
+
         document.body.classList.toggle('mode-basic', isBasic);
-        document.body.classList.toggle('mode-advanced', !isBasic);
+        document.body.classList.toggle('mode-advanced', isAdvanced);
+        document.body.classList.toggle('mode-mobile', isMobile);
 
         const btnBasic = document.getElementById('btn-mode-basic');
         const btnAdv = document.getElementById('btn-mode-advanced');
-        if (btnBasic && btnAdv) {
+        const btnMobile = document.getElementById('btn-mode-mobile');
+        if (btnBasic) {
             btnBasic.classList.toggle('active', isBasic);
             btnBasic.setAttribute('aria-selected', isBasic ? 'true' : 'false');
-            btnAdv.classList.toggle('active', !isBasic);
-            btnAdv.setAttribute('aria-selected', !isBasic ? 'true' : 'false');
+        }
+        if (btnAdv) {
+            btnAdv.classList.toggle('active', isAdvanced);
+            btnAdv.setAttribute('aria-selected', isAdvanced ? 'true' : 'false');
+        }
+        if (btnMobile) {
+            btnMobile.classList.toggle('active', isMobile);
+            btnMobile.setAttribute('aria-selected', isMobile ? 'true' : 'false');
         }
 
         const badge = document.getElementById('hud-mode-badge');
         if (badge) {
-            badge.textContent = isBasic ? 'TITANIUM BASIC HUD' : 'TITANIUM ADVANCED STUDIO';
+            badge.textContent = isMobile
+                ? 'TITANIUM MOBILE HUD'
+                : (isBasic ? 'TITANIUM BASIC HUD' : 'TITANIUM ADVANCED STUDIO');
         }
 
         try {
-            localStorage.setItem('bc250_dash_mode', isBasic ? 'basic' : 'advanced');
+            localStorage.setItem('bc250_dash_mode', resolvedMode);
         } catch (_) {}
+
+        if (window.BC250MobileHud) {
+            window.BC250MobileHud.setActive(isMobile);
+        }
+        kickRenderLoop();
     }
 
     function setDashboardMode(mode, immediate = false) {
-        const currentMode = document.body.classList.contains('mode-advanced') ? 'advanced' : 'basic';
-        if (immediate || currentMode === mode) {
-            applyDashboardModeClasses(mode);
+        const resolvedMode = resolveDashboardMode(mode);
+        const currentMode = document.body.classList.contains('mode-mobile')
+            ? 'mobile'
+            : (document.body.classList.contains('mode-advanced') ? 'advanced' : 'basic');
+        if (immediate || currentMode === resolvedMode) {
+            applyDashboardModeClasses(resolvedMode);
             return;
         }
 
@@ -151,7 +204,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
         document.body.classList.add('mode-transitioning');
         setTimeout(() => {
-            applyDashboardModeClasses(mode);
+            applyDashboardModeClasses(resolvedMode);
             setTimeout(() => {
                 document.body.classList.remove('mode-transitioning');
                 isTransitioningMode = false;
@@ -163,7 +216,8 @@ document.addEventListener('DOMContentLoaded', () => {
     try {
         const urlParams = new URLSearchParams(window.location.search);
         if (urlParams.has('mode')) {
-            savedDashMode = urlParams.get('mode') === 'advanced' ? 'advanced' : 'basic';
+            const reqMode = urlParams.get('mode');
+            savedDashMode = (reqMode === 'mobile' || reqMode === 'advanced') ? reqMode : 'basic';
         } else {
             savedDashMode = localStorage.getItem('bc250_dash_mode') || 'basic';
         }
@@ -172,6 +226,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     document.getElementById('btn-mode-basic')?.addEventListener('click', () => setDashboardMode('basic'));
     document.getElementById('btn-mode-advanced')?.addEventListener('click', () => setDashboardMode('advanced'));
+    document.getElementById('btn-mode-mobile')?.addEventListener('click', () => setDashboardMode('mobile'));
 
     // Micro-Fit 12V Auxiliary Power Toggle & Persistence
     const microfitToggle = document.getElementById('v2-microfit-toggle');
@@ -768,7 +823,13 @@ function updateUI() {
 
 let pollTimer = null;
 function scheduleNextPoll(delay = 700) {
-    if (pollTimer) clearTimeout(pollTimer);
+    if (pollTimer) {
+        clearTimeout(pollTimer);
+        pollTimer = null;
+    }
+    if (typeof document !== 'undefined' && document.hidden && document.body.classList.contains('mode-mobile')) {
+        return;
+    }
     const interval = (typeof document !== 'undefined' && document.hidden) ? 3000 : delay;
     pollTimer = setTimeout(fetchTelemetry, interval);
 }
@@ -794,8 +855,10 @@ async function fetchTelemetry() {
         frameReady = true;
         latestReceivedAt = performance.now();
         telemetryFetchFailed = false;
+        window.BC250MobileHud?.onTelemetry(data);
     } catch (error) {
         telemetryFetchFailed = true;
+        window.BC250MobileHud?.onTelemetryError();
         console.error('Failed to fetch telemetry:', error);
     } finally {
         if (timeoutId) clearTimeout(timeoutId);
@@ -813,6 +876,7 @@ async function fetchTopology() {
     try {
         const response = await fetch('/api/topology');
         const topo = await response.json();
+        window.BC250MobileHud?.onTopology(topo);
 
         const hasCoreCount = typeof topo.cpu_physical_cores === 'number' && topo.cpu_physical_cores > 0;
         setDisplay('v2-cpu-cores-badge', hasCoreCount);
@@ -887,6 +951,7 @@ async function fetchOverclock() {
     try {
         const response = await fetch('/api/overclock');
         const oc = await response.json();
+        window.BC250MobileHud?.onOverclock(oc);
 
         const cpuBasic = document.getElementById('v2-cpu-basic-oc');
         if (oc.cpu?.target_freq_mhz) {
@@ -929,9 +994,16 @@ function kickRenderLoop() {
 
 function renderLoop() {
     renderQueued = false;
-    updateUI();
+    const isMobileMode = typeof document !== 'undefined' && document.body.classList.contains('mode-mobile');
+    let keepRunning = false;
+    if (isMobileMode) {
+        keepRunning = Boolean(window.BC250MobileHud && window.BC250MobileHud.renderFrame());
+    } else {
+        updateUI();
+        keepRunning = Boolean(anySmoothing || frameReady);
+    }
     if (typeof document !== 'undefined' && document.hidden) return;
-    if (anySmoothing || frameReady) {
+    if (keepRunning) {
         if (renderTimer) clearTimeout(renderTimer);
         renderTimer = setTimeout(() => {
             renderTimer = null;
