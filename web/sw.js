@@ -1,5 +1,5 @@
 // AMD BC-250 Cockpit Pro Service Worker
-const CACHE_NAME = 'bc250-cache-v10';
+const CACHE_NAME = 'bc250-cache-v11';
 const STATIC_ASSETS = [
   '/',
   '/index.html',
@@ -7,7 +7,7 @@ const STATIC_ASSETS = [
   '/bc250-board.css?v=2.7',
   '/mobile-hud.css?v=1.1',
   '/memory.js?v=2.5',
-  '/mobile-hud.js?v=1.0',
+  '/mobile-hud.js?v=1.1',
   '/app.js?v=2.8',
   '/manifest.json',
   '/favicon.ico',

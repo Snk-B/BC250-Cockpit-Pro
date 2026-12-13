@@ -237,7 +237,7 @@ Item {
                             Behavior on color { ColorAnimation { duration: 320 } }
                         }
                         Text {
-                            text: (root.isCpuOverclock || root.isGpuOverclock) ? "OC ACTIVE" : (root.gpuCuActive + " CUs ONLINE")
+                            text: (root.isCpuOverclock || root.isGpuOverclock) ? "OC ACTIVE" : (root.gpuCuActive + (root.isPortuguese ? " CUs ATIVAS" : " CUs ACTIVE"))
                             color: (root.isCpuOverclock || root.isGpuOverclock) ? "#ffedd5" : "#00f0a8"
                             font.family: "JetBrains Mono"
                             font.pixelSize: 7

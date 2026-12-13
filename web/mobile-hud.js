@@ -344,7 +344,7 @@
         } else if (!state.hasTelemetry) {
             setText(dom['mhud-status-text'], `${state.gpuCuActive} CUs · WAIT`);
         } else {
-            setText(dom['mhud-status-text'], anyOc ? 'OC ACTIVE' : `${state.gpuCuActive} CUs ONLINE`);
+            setText(dom['mhud-status-text'], anyOc ? 'OC ACTIVE' : `${state.gpuCuActive} ${pt ? 'CUs ATIVAS' : 'CUs ACTIVE'}`);
         }
 
         // Gauges
