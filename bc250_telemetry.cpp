@@ -625,6 +625,33 @@ static long read_gpu_busy(HwmonDevice &amdgpu) {
     return -1;
 }
 
+
+// GPU clock from the active DPM level. hwmon freq1_input can stay pinned at
+// the minimum on BC-250 when the governor uses the kernel method without
+// fix-freq, while pp_dpm_sclk reports the level actually in use.
+static long read_gpu_sclk_mhz(HwmonDevice &amdgpu) {
+    for (int card = 0; card < 4; ++card) {
+        string text;
+        if (!sysfs::read_text(sysfs::root() + "/class/drm/card" + to_string(card) + "/device/pp_dpm_sclk", text)) continue;
+        size_t pos = 0;
+        while (pos < text.size()) {
+            size_t eol = text.find('\n', pos);
+            string line = text.substr(pos, eol == string::npos ? string::npos : eol - pos);
+            if (line.find('*') != string::npos) {
+                size_t colon = line.find(':');
+                if (colon != string::npos) {
+                    long mhz = strtol(line.c_str() + colon + 1, nullptr, 10);
+                    if (mhz > 0) return mhz;
+                }
+            }
+            if (eol == string::npos) break;
+            pos = eol + 1;
+        }
+    }
+    const long hz = amdgpu.read("freq1_input");
+    return hz >= 0 ? hz / 1000000 : -1;
+}
+
 int main(int argc, char **argv) {
     Options opts;
     if (!parse_options(argc, argv, opts)) return 2;
@@ -692,7 +719,7 @@ int main(int argc, char **argv) {
         const float total_power = (cpu.valid ? cpu.pout : 0.0f) + (gpu.valid ? gpu.pout : 0.0f);
 
         const long k10_temp = k10temp.read("temp1_input");
-        const long amd_sclk = amdgpu.read("freq1_input");
+        const long amd_sclk_mhz = read_gpu_sclk_mhz(amdgpu);
         const long amd_ppt = amdgpu.read("power1_input");
         const long amd_edge = amdgpu.read("temp1_input");
         const long nct_fan = nct.read("fan2_input");
@@ -702,7 +729,7 @@ int main(int argc, char **argv) {
 
         const float sys_cpu_temp = (k10_temp >= 0) ? (k10_temp / 1000.0f) : -1.0f;
         const float sys_gpu_temp = (amd_edge >= 0) ? (amd_edge / 1000.0f) : -1.0f;
-        const float sys_gpu_sclk = (amd_sclk >= 0) ? (amd_sclk / 1000000.0f) : -1.0f;
+        const float sys_gpu_sclk = (amd_sclk_mhz >= 0) ? (float)amd_sclk_mhz : -1.0f;
         const float sys_gpu_ppt = (amd_ppt >= 0) ? (amd_ppt / 1000000.0f) : -1.0f;
         const float sys_nvme_temp = (nvme_temp_raw >= 0) ? (nvme_temp_raw / 1000.0f) : -1.0f;
         const float pwm_percent = (nct_pwm >= 0) ? (nct_pwm * 100.0f / 255.0f) : -1.0f;
